@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>uh ya this is something</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <style>
+            body {
+                margin: 0;
+                padding: 0;
+                overflow: hidden;
+                background-color: #000; 
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 100vw;
+                height: 100vh;
+
+            }
+            .drawSpace {
+                background-color: #FFF;
+                object-fit: contain; 
+                max-width: 100%;
+                max-height: 100%;
+            }
+
+        </style>
+    </head>
+    <body>
+        <canvas id="drawSpace" class="drawSpace"></canvas>
+        <script>
+            const canvas = document.getElementById('drawSpace');
+            const ctx = canvas.getContext('2d');
+            const width = 1500;
+            const height = 750;
+            const dpr = window.devicePixelRatio || 1;
+            let pressedKeys = {};
+            let speed = 5;
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            ctx.scale(dpr, dpr);
+            ctx.imageSmoothingEnabled = false;
+
+            let CameraX = 0;
+            let CameraY = 0;
+            let world = "test";
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                // dtaw lines like notebook paper
+                for (let i = 0 - (CameraY%50); i < height; i += 50) {
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.moveTo(0, i);
+                    ctx.lineTo(width, i);
+                    ctx.strokeStyle = 'lightblue';
+                    ctx.stroke();
+                }
+                DrawWorld();
+                UpdateWorld();
+
+                requestAnimationFrame(draw);
+            }
+
+            function UpdateWorld() {
+                if (world === "test") {
+                    World_test_update();
+                }
+            }
+
+            function DrawWorld() {
+                if (world === "test") {
+                    World_test_draw();
+                }
+            }
+
+            function World_test_draw() {
+                ctx.fillStyle = 'red';
+                ctx.fillRect(100 - CameraX, 100 - CameraY, 50, 50);
+                ctx.fillStyle = 'green';
+                ctx.fillRect(200 - CameraX, 200 - CameraY, 50, 50);
+                ctx.drawImage(house, 300 - CameraX, -600 - CameraY, 800, 800);
+            }
+
+            function World_test_update() {
+                if (isKeyDown('KeyW') || isKeyDown('ArrowUp')) {
+                    CameraY -= speed;
+                }
+                if (isKeyDown('KeyS') || isKeyDown('ArrowDown')) {
+                    CameraY += speed;
+                }
+                if (isKeyDown('KeyA') || isKeyDown('ArrowLeft')) {
+                    CameraX -= speed;
+                }
+                if (isKeyDown('KeyD') || isKeyDown('ArrowRight')) {
+                    CameraX += speed;
+                }
+            }
+
+            function World_test_Load() {
+                house = new Image();
+                house.src = '/assets/test/house.png';
+            }
+
+            function fix_size() {
+                const scale = Math.min(window.innerWidth / width, window.innerHeight / height);
+                canvas.style.width = `${width * scale}px`;
+                canvas.style.height = `${height * scale}px`;
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                ctx.scale(dpr, dpr);
+                ctx.imageSmoothingEnabled = false;
+            }
+
+            fix_size(); 
+            window.addEventListener('resize', fix_size);
+            document.addEventListener('keydown', (event) => {
+                pressedKeys[event.code] = true; 
+                console.log(event.code);
+            });
+            document.addEventListener('keyup', (event) => {
+                pressedKeys[event.code] = false; 
+            });
+            function isKeyDown(keyCode) {
+                return !!pressedKeys[keyCode];
+            }
+
+            World_test_Load();
+            draw();
+
+        </script>
+    </body>
+</html>
